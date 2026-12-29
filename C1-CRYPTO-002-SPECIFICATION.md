@@ -23,7 +23,7 @@ The initial target profile is:
 - Hash: SHA3-256 (FIPS 202).
 - KDF: HKDF-SHA-384 (RFC 5869 with SHA-384), or a separately reviewed SHA3-based KDF profile. The profile MUST be fixed by protocol version; peers MUST NOT silently substitute.
 - AEAD: AES-256-GCM (NIST SP 800-38D), with unique 96-bit nonce per key.
-- Encoding: RFC 8785 JSON Canonicalization Scheme (JCS) for signed protocol objects, or deterministic CBOR under a separately versioned profile. This draft selects JCS.
+- Encoding: the current scaffold uses the repository's deterministic JSON subset. This is NOT RFC 8785 JCS and is not yet a frozen wire encoding. Production protocol messages MUST migrate to a formally specified canonical encoding under a versioned profile before interoperability or production claims.
 
 Algorithm identifiers are exact, versioned constants. Hybrid classical/PQ algorithms may be added only through a new profile with an explicit combiner specification and test vectors. No "try whatever works" negotiation is permitted.
 
@@ -52,7 +52,7 @@ Let `C` be the client and `S` the server. All messages carry `protocol_id`, `ver
 4. ServerFinished: server MAC over the full transcript and key-confirmation context.
 5. ClientFinished: client MAC over the full transcript and key-confirmation context.
 
-The exact wire encoding and whether client identity is sent inline or by authenticated reference MUST be fixed before implementation. This draft intentionally does not define byte-level message serialization beyond JCS canonicalization.
+The scaffold now defines a deterministic transcript byte encoder in `src/crypto002/transcript.ts` and a fail-closed state guard in `src/crypto002/handshake-state.ts`. These are partial protocol utilities, not a complete network handshake. The exact wire encoding, identity transport, signature coverage, key schedule lengths, Finished MAC construction, replay-cache semantics and timeout policy MUST be frozen before interoperable implementation.
 
 Let the transcript hash be:
 [
@@ -93,7 +93,7 @@ Any error transitions to `FAILED`. `FAILED` is terminal. A timeout also fails cl
 
 ## 7. Implementation contracts
 
-The provider boundary in `src/crypto002/contracts.ts` defines interfaces only. Implementations MUST use maintained, independently reviewed cryptographic libraries and pass official known-answer tests. This repository does not yet include a PQC implementation.
+The provider boundary in `src/crypto002/contracts.ts` defines interfaces. An experimental adapter for `@noble/post-quantum` 0.8.1 exists in `src/crypto002/noble-provider.experimental.ts` for ML-KEM-768 and ML-DSA-65. It is explicitly NOT production-approved: the upstream JavaScript implementation is not constant-time and independent audit status has not been established. It is used only for experimental integration tests.
 
 Provider implementations MUST:
 - validate public/private key lengths and encodings against the selected standard;
@@ -123,4 +123,4 @@ Provider implementations MUST:
 
 C1-CRYPTO-002 is not implementation-complete until all required tests pass against a reviewed cryptographic provider, two independent implementations interoperate, protocol serialization and key schedule are frozen, replay-cache semantics are specified, and an independent security review has no unresolved critical/high findings.
 
-**Current assessment:** SPECIFICATION DRAFT. Provider interfaces are contracts, not cryptographic operations. No production handshake, PQC primitive, identity authority or deployment is implemented by this commit.
+**Current assessment:** EXPERIMENTAL SCAFFOLD. Provider adapters, transcript encoding and a fail-closed state guard exist, with automated tests. No complete authenticated handshake, production-grade identity authority, replay-cache service, key schedule implementation, network transport or production deployment exists. The current transcript encoder is a deterministic JSON subset, not RFC 8785 JCS.
