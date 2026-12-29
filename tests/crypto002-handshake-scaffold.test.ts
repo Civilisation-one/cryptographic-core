@@ -43,8 +43,8 @@ test("transcript changes when a bound field changes", () => {
 });
 
 test("unoffered suite is rejected before transcript hashing", () => {
-  const changed = { ...serverHello, selectedSuite: "C1-PQ-2" as const };
-  assert.throws(() => encodeHandshakeTranscript(clientHello, changed), /not offered/);
+  const noSuitesOffered = { ...clientHello, suiteOffers: [] };
+  assert.throws(() => encodeHandshakeTranscript(noSuitesOffered, serverHello), /not offered/);
 });
 
 test("protocol downgrade and role substitution are rejected", () => {
