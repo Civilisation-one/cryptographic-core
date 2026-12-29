@@ -48,12 +48,14 @@ test("unoffered suite is rejected before transcript hashing", () => {
 });
 
 test("protocol downgrade and role substitution are rejected", () => {
+  const downgraded = { ...serverHello, version: 0 } as unknown as typeof serverHello;
+  const wrongRole = { ...serverHello, role: "client" } as unknown as typeof serverHello;
   assert.throws(
-    () => encodeHandshakeTranscript(clientHello, { ...serverHello, version: 0 }),
+    () => encodeHandshakeTranscript(clientHello, downgraded),
     /protocol\/version mismatch/,
   );
   assert.throws(
-    () => encodeHandshakeTranscript(clientHello, { ...serverHello, role: "client" }),
+    () => encodeHandshakeTranscript(clientHello, wrongRole),
     /role binding/,
   );
 });
