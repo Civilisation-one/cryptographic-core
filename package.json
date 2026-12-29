@@ -1,0 +1,17 @@
+{
+  "name": "@civilisation-one/cryptographic-core",
+  "version": "0.1.0",
+  "private": false,
+  "description": "C1-CRYPTO-001 cryptographic trust architecture foundation",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build && node --test dist/tests/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3"
+  }
+}
