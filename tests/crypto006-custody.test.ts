@@ -39,7 +39,7 @@ test("requests non-exportable keys and never falls back when provider fails", as
   const manager = new KeyCustodyManager(provider, () => 150);
   const created = await manager.create(request);
   assert.equal(created.state, "PENDING");
-  assert.equal(provider.generated[0].extractable, false);
+  assert.equal(provider.generated[0]?.extractable, false);
   provider.failGenerate = true;
   await assert.rejects(() => manager.create({ ...request, idempotencyKey: "create-2" }),
     (error: unknown) => error instanceof CustodyError && error.code === "PROVIDER_FAILURE");
