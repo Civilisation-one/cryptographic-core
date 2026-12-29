@@ -54,7 +54,7 @@ test("denial vetoes; role, expiry, future issue and request substitution are rej
   const engine = new AuthorizationEngine(new StubVerifier(), () => 150);
   assert.equal((await engine.evaluate({ ...request, nonce: "n6" }, [approval("a", { decision: "DENY" }), approval("b")], policy)).code, "DENIED");
   assert.equal((await engine.evaluate({ ...request, nonce: "n7" }, [approval("a", { role: "MEMBER" }), approval("b")], policy)).code, "POLICY_MISMATCH");
-  assert.equal((await engine.evaluate({ ...request, nonce: "n8" }, [approval("a", { expiresAt: 200 }), approval("b")], policy)).code, "POLICY_MISMATCH");
+  assert.equal((await engine.evaluate({ ...request, nonce: "n8" }, [approval("a", { expiresAt: 150 }), approval("b")], policy)).code, "POLICY_MISMATCH");
   assert.equal((await engine.evaluate({ ...request, nonce: "n9" }, [approval("a", { issuedAt: 151 }), approval("b")], policy)).code, "POLICY_MISMATCH");
   assert.equal((await engine.evaluate({ ...request, nonce: "n10", requestDigest: "changed" }, [approval("a"), approval("b")], policy)).code, "POLICY_MISMATCH");
 });
@@ -73,7 +73,9 @@ test("audit ledger verifies append-only sequence and detects tampering", async (
   assert.deepEqual(await ledger.verify(), { valid: true, checked: 2 });
   const tampered = await store.readAll();
   const mutable = tampered as Array<(typeof tampered)[number]>;
-  mutable[0] = { ...mutable[0], action: "ALTERED" };
+  const first = mutable[0];
+  assert.ok(first);
+  mutable[0] = { ...first, action: "ALTERED" };
   const brokenStore = {
     async append(): Promise<void> { throw new Error("not used"); },
     async readAll() { return mutable; },
