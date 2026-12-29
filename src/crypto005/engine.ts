@@ -47,7 +47,7 @@ export class TrustChainEngine {
     if(!c.allowedPurposes.includes(identity.payload.purpose)) return fail("PURPOSE_NOT_AUTHORIZED","Direct issuer does not authorize identity purpose");
    } else {
     if(!signerRoles.every(r=>c.allowedRoles.includes(r))||!signerPurposes.every(p=>c.allowedPurposes.includes(p))||
-       c.maxDelegationDepth>=((issuerChain[i-1]!).maxDelegationDepth))
+       (issuerChain[i-1]!).maxDelegationDepth>=c.maxDelegationDepth)
       return fail("INVALID_CREDENTIAL","Delegated issuer exceeds parent authority");
    }
    const childKey=decode(c.publicKey), sig=decode(c.signature);
@@ -71,8 +71,9 @@ export class TrustChainEngine {
       return fail("ROLE_NOT_AUTHORIZED","Root anchor policy does not cover requested identity");
     if(!(await this.#verifier.verify({algorithm:"ML-DSA-65",publicKey:rootKey,message:encodeIssuerCredential(c),signature:sig})))
       return fail("INVALID_SIGNATURE","Root issuer credential signature verification failed");
-    anchorId=anchor.issuerId; signerKey=childKey; signerId=c.subjectIssuerId;
+    anchorId=anchor.issuerId;
    }
+   if(i===0) { signerKey=childKey; signerId=c.subjectIssuerId; }
    expectedSubject=c.issuerId; signerRoles=c.allowedRoles; signerPurposes=c.allowedPurposes;
   }
   if(issuerChain.length===0) {
