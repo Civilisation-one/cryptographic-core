@@ -75,10 +75,10 @@ export class ExperimentalNobleMlDsa65 implements MlDsa65Provider {
     message: Uint8Array,
     signature: Uint8Array,
   ): Promise<boolean> {
-    requireLength(publicKey, DSA_PUBLIC_KEY_BYTES, "ML-DSA-65 public key");
-    requireLength(signature, DSA_SIGNATURE_BYTES, "ML-DSA-65 signature");
-    if (!(message instanceof Uint8Array)) throw new TypeError("message must be Uint8Array");
     try {
+      requireLength(publicKey, DSA_PUBLIC_KEY_BYTES, "ML-DSA-65 public key");
+      requireLength(signature, DSA_SIGNATURE_BYTES, "ML-DSA-65 signature");
+      if (!(message instanceof Uint8Array)) return false;
       return ml_dsa65.verify(signature, message, publicKey);
     } catch {
       return false;
