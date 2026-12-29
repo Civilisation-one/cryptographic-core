@@ -53,6 +53,7 @@ export class AuditLedger {
     let previousHash = GENESIS;
     for (let i = 0; i < events.length; i++) {
       const event = events[i];
+      if (!event) return { valid: false, checked: i, failureIndex: i, reason: "MISSING_EVENT" };
       const { eventHash, ...body } = event;
       if (event.sequence !== i + 1) return { valid: false, checked: i, failureIndex: i, reason: "SEQUENCE" };
       if (event.previousHash !== previousHash) return { valid: false, checked: i, failureIndex: i, reason: "LINK" };
