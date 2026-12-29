@@ -67,8 +67,10 @@ export class TrustChainEngine {
     if(anchor.algorithm!=="ML-DSA-65"||!rootKey||rootKey.length!==1952) return fail("INVALID_CREDENTIAL","Trust anchor key is invalid");
     if(nowUnixSeconds<anchor.notBefore) return fail("ISSUER_NOT_YET_VALID","Trust anchor is not yet valid");
     if(nowUnixSeconds>=anchor.notAfter) return fail("ISSUER_EXPIRED","Trust anchor has expired");
-    if(!anchor.allowedRoles.includes(identity.payload.role)||!anchor.allowedPurposes.includes(identity.payload.purpose))
-      return fail("ROLE_NOT_AUTHORIZED","Root anchor policy does not cover requested identity");
+    if(!c.allowedRoles.every(role=>anchor.allowedRoles.includes(role))||!c.allowedPurposes.every(purpose=>anchor.allowedPurposes.includes(purpose)))
+      return fail("INVALID_CREDENTIAL","Root-signed delegation exceeds trust-anchor scope");
+    if(!anchor.allowedRoles.includes(identity.payload.role)) return fail("ROLE_NOT_AUTHORIZED","Root anchor policy does not cover requested identity role");
+    if(!anchor.allowedPurposes.includes(identity.payload.purpose)) return fail("PURPOSE_NOT_AUTHORIZED","Root anchor policy does not cover requested identity purpose");
     if(!(await this.#verifier.verify({algorithm:"ML-DSA-65",publicKey:rootKey,message:encodeIssuerCredential(c),signature:sig})))
       return fail("INVALID_SIGNATURE","Root issuer credential signature verification failed");
     anchorId=anchor.issuerId;
