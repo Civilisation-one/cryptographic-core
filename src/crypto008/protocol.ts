@@ -1,5 +1,6 @@
-import { createHash, createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
+import { createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
 import { canonicalBytes, canonicalJson } from "../core/canonical.js";
+import { sha3_256 } from "../core/hash.js";
 import type { Crypto002SuiteId } from "../crypto002/contracts.js";
 
 export const C1_CRYPTO_008_PROFILE = Object.freeze({
@@ -44,10 +45,6 @@ export function decodeWireFrame(frame: Uint8Array): unknown {
   const value: unknown = JSON.parse(json);
   if (canonicalJson(value) !== json) throw new TypeError("Non-canonical wire payload");
   return value;
-}
-
-export function sha3_256(input: Uint8Array): Uint8Array {
-  return createHash("sha3-256").update(input).digest();
 }
 
 export function handshakeTranscriptHash(transcript: Uint8Array): Uint8Array {
