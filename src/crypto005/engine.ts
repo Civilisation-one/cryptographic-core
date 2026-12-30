@@ -1,4 +1,5 @@
 import { canonicalBytes } from "../core/canonical.js";
+import type { IdentityPayloadV1 } from "../crypto004/contracts.js";
 import { validateIdentityMetadata, encodeIdentityPayload } from "../crypto004/identity.js";
 import type { RevocationSnapshotV1, IssuerCredentialV1, RevocationSnapshotProvider, TrustAnchorV1, TrustDecision, TrustFailureCode, TrustSignatureVerifier, TrustVerificationInput } from "./contracts.js";
 const CRED_DOMAIN="C1-CRYPTO-005/ISSUER-CREDENTIAL/v1";
@@ -67,7 +68,7 @@ export class TrustChainEngine {
     if(anchor.algorithm!=="ML-DSA-65"||!rootKey||rootKey.length!==1952) return fail("INVALID_CREDENTIAL","Trust anchor key is invalid");
     if(nowUnixSeconds<anchor.notBefore) return fail("ISSUER_NOT_YET_VALID","Trust anchor is not yet valid");
     if(nowUnixSeconds>=anchor.notAfter) return fail("ISSUER_EXPIRED","Trust anchor has expired");
-    if(!c.allowedRoles.every((role: string)=>anchor.allowedRoles.includes(role))||!c.allowedPurposes.every((purpose: string)=>anchor.allowedPurposes.includes(purpose)))
+    if(!c.allowedRoles.every((role: IdentityPayloadV1["role"])=>anchor.allowedRoles.includes(role))||!c.allowedPurposes.every((purpose: string)=>anchor.allowedPurposes.includes(purpose)))
       return fail("INVALID_CREDENTIAL","Root-signed delegation exceeds trust-anchor scope");
     if(!anchor.allowedRoles.includes(identity.payload.role)) return fail("ROLE_NOT_AUTHORIZED","Root anchor policy does not cover requested identity role");
     if(!anchor.allowedPurposes.includes(identity.payload.purpose)) return fail("PURPOSE_NOT_AUTHORIZED","Root anchor policy does not cover requested identity purpose");
