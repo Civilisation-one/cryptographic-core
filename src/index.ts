@@ -5,3 +5,4 @@ export * from "./core/authorization.js";
 export * from "./crypto007/contracts.js";
 export * from "./crypto007/authorization.js";
 export * from "./crypto007/audit.js";
+export * from "./crypto008/protocol.js";
