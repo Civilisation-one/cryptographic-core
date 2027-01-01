@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civilisation.one/schemas/c1-member-001-identity-claim-v0.1.json",
+  "title": "C1-MEMBER-001 Verified Member Identity Claim",
+  "description": "Minimal non-PII verification claim. Visibility preferences and disclosure consent are separate member-account records and must not be embedded in this credential.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "member_subject",
+    "identity_verified",
+    "verification_status",
+    "assurance_reference",
+    "issuer",
+    "audience",
+    "issued_at",
+    "not_before",
+    "not_after",
+    "policy_version",
+    "key_id",
+    "algorithm"
+  ],
+  "properties": {
+    "schema": {
+      "const": "C1-MEMBER-001-IDENTITY-CLAIM"
+    },
+    "version": {
+      "const": "0.1.0"
+    },
+    "member_subject": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "identity_verified": {
+      "const": true
+    },
+    "verification_status": {
+      "const": "VERIFIED"
+    },
+    "assurance_reference": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 256
+    },
+    "issuer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "issued_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "not_before": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "not_after": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "key_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "algorithm": {
+      "enum": [
+        "ML-DSA-65"
+      ]
+    },
+    "disclosure_scope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "uniqueItems": true,
+      "maxItems": 32
+    }
+  }
+}
